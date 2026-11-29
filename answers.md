@@ -37,3 +37,152 @@
 * An automated test that fails a push within minutes → **Feedback**
 * A blameless review after an outage → **Continual learning**
 * Releasing small changes every day instead of one big release every quarter → **Flow**
+
+# Part 2: Linux command line
+
+## Part 2, Task 1
+
+Commands:
+```bash
+mkdir -p ~/assignment/linux/data/reports ~/assignment/linux/data/archive
+ls -R ~/assignment/linux
+```
+
+Output:
+```text
+/home/sharjeel/assignment/linux:
+data
+
+/home/sharjeel/assignment/linux/data:
+archive  reports
+
+/home/sharjeel/assignment/linux/data/archive:
+
+/home/sharjeel/assignment/linux/data/reports:
+```
+
+Explanation:
+I used `mkdir -p` to create the nested directory paths in one step, and `ls -R` to recursively display the created directory structure.
+
+## Part 2, Task 2
+
+Commands:
+```bash
+cd ~/assignment/linux
+touch report.txt run.sh
+chmod 640 report.txt
+chmod 754 run.sh
+ls -l report.txt run.sh
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:~/assignment/linux$ chmod 640 report.txt
+sharjeel@SharjeelIqbal:~/assignment/linux$ chmod 754 run.sh
+sharjeel@SharjeelIqbal:~/assignment/linux$ ls -l report.txt run.sh
+-rw-r----- 1 sharjeel sharjeel 0 Nov 29 08:47 report.txt
+-rwxr-xr-- 1 sharjeel sharjeel 0 Nov 29 08:47 run.sh
+```
+
+![Part 2 Task 2](screenshots/p2t2.jpeg)
+
+Explanation:
+* `report.txt` uses **640** (`rw-r-----`): The owner can read and write (6), the group can only read (4), and others have no permissions (0).
+* `run.sh` uses **754** (`rwxr-xr--`): The owner can read, write, and execute (7), the group can read and execute (5), and others can only read (4).
+
+## Part 2, Task 3
+
+Commands:
+```bash
+printf 'INFO start\nERROR disk full\nINFO user login\nWARN slow response\nERROR timeout\nINFO user logout\nERROR disk full\nINFO backup done\nWARN memory high\nERROR timeout\nINFO restart\nERROR disk full\n' > server.log
+grep "ERROR" server.log | wc -l
+grep "WARN" server.log | wc -l
+grep "ERROR" server.log | grep "disk"
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:~/assignment/linux$ grep "ERROR" server.log | wc -l
+5
+sharjeel@SharjeelIqbal:~/assignment/linux$ grep "WARN" server.log | wc -l
+2
+sharjeel@SharjeelIqbal:~/assignment/linux$ grep "ERROR" server.log | grep "disk"
+ERROR disk full
+ERROR disk full
+ERROR disk full
+```
+
+Explanation:
+There are 5 lines containing `ERROR` and 2 lines containing `WARN`. Piping `grep "ERROR"` into `grep "disk"` filters and displays only the 3 lines that contain both words (`ERROR disk full`).
+
+## Part 2, Task 4
+
+Commands:
+```bash
+sleep 600 &
+ps
+kill <PID_1>
+sleep 600 &
+ps
+kill -9 <PID_2>
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:~/assignment/linux$ sleep 600 &
+[1] 9292
+sharjeel@SharjeelIqbal:~/assignment/linux$ ps
+    PID TTY          TIME CMD
+    348 pts/0    00:00:01 bash
+   9292 pts/0    00:00:00 sleep
+   9302 pts/0    00:00:00 ps
+sharjeel@SharjeelIqbal:~/assignment/linux$ kill 9292
+[1]+  Terminated                 sleep 600
+sharjeel@SharjeelIqbal:~/assignment/linux$ sleep 600 &
+[1] 9321
+sharjeel@SharjeelIqbal:~/assignment/linux$ ps
+    PID TTY          TIME CMD
+    348 pts/0    00:00:01 bash
+   9321 pts/0    00:00:00 sleep
+   9335 pts/0    00:00:00 ps
+sharjeel@SharjeelIqbal:~/assignment/linux$ kill -9
+kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]
+```
+
+![Part 2 Task 4](screenshots/p2t4.jpeg)
+
+Explanation:
+A plain `kill` sends the `SIGTERM` signal, which politely asks a process to stop so it can save data and clean up resources, whereas `kill -9` sends `SIGKILL`, which forces the kernel to terminate the process immediately without cleanup. You should always try plain `kill` first for a safe shutdown, and only use `kill -9` as a last resort when a process is frozen or ignores `SIGTERM`.
+
+## Part 2, Task 5
+
+Commands:
+```bash
+whoami
+groups
+sudo apt update
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:~$ sudo apt update
+[sudo: authenticate] Password:
+Get:1 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Hit:2 http://archive.ubuntu.com/ubuntu resolute InRelease
+Get:3 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:4 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Components [46.6 kB]
+Get:5 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Components [62.8 kB]
+Get:6 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Components [110 kB]
+Get:8 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Components [208 kB]
+Get:9 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Components [1056 B]
+Fetched 840 kB in 3s (313 kB/s)
+64 packages can be upgraded. Run 'apt list --upgradable' to see them.
+sharjeel@SharjeelIqbal:~$ whoami
+sharjeel
+sharjeel@SharjeelIqbal:~$ groups
+sharjeel adm cdrom sudo dip plugdev users
+```
+
+Explanation:
+Using `sudo` for single commands is safer than staying logged in as `root` because it limits administrative privileges to just that one command, reducing the risk of accidental system-wide damage or security breaches. It also creates an audit log of who ran which privileged command.
