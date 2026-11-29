@@ -186,3 +186,82 @@ sharjeel adm cdrom sudo dip plugdev users
 
 Explanation:
 Using `sudo` for single commands is safer than staying logged in as `root` because it limits administrative privileges to just that one command, reducing the risk of accidental system-wide damage or security breaches. It also creates an audit log of who ran which privileged command.
+
+## Part 3, Task 3
+
+Commands:
+```bash
+echo "# DevOps Assignment 1" >> README.md
+git status
+git add README.md
+git status
+git commit -m "Update README.md with project title"
+```
+
+Output (after editing README.md):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ echo "DevOps Assignment 1" >> README.md
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git status
+On branch master
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitignore
+        README.md
+```
+
+Output (after git add README.md):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git add README.md
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git status
+On branch master
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitignore
+```
+
+Output (after git commit):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git commit -m "Update README.md with Devops Assignment 1"
+[master e2e3a52] Update README.md with Devops Assignment 1
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+```
+
+Explanation:
+* **After editing `README.md`:** The change is in the **working directory** (unstaged).
+* **After `git add README.md`:** The change moves to the **staging area** (ready to be committed).
+* **After `git commit`:** The change is permanently saved in the **repository** (local Git history).
+
+## Part 3, Task 4
+
+Commands:
+```bash
+git remote add origin git@github.com:YOUR_USERNAME/devops-assignment-1.git
+git branch -M main
+git push -u origin main
+git remote -v
+git log --oneline
+```
+
+Output (`git remote -v`):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git remote -v
+origin  git@github.com:Sharry835/Devops-Assignment-1.git (fetch)
+origin  git@github.com:Sharry835/Devops-Assignment-1.git (push)
+```
+
+Output (`git log --oneline`):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git log --oneline
+32a5141 (HEAD -> main, origin/main) Complete Part 3: Git and Github
+e2e3a52 Update README.md with Devops Assignment 1
+cc172e1 Complete Part 2: Linux Command Line
+96c0dae Complete Part1: DevOps Concepts
+```
+
+Explanation:
+I created an empty repository on GitHub without a README, connected it as `origin` using the SSH URL, and pushed my `main` branch. The `git log --oneline` output confirms the repository history has at least four commits showing progress across the assignment.
