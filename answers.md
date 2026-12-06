@@ -1,3 +1,9 @@
+#Name: Muhammad Sharjeel Iqbal
+#Student ID: 15434
+#DevOps Assignment 1
+
+
+
 # Part 1: DevOps concepts
 
 ## Part 1, Task 1
@@ -686,3 +692,186 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGfr/9Kl9Z4TrNwgLh3hq9uPNCrkQWvjsz8v4qNjsmiF
 Explanation:
 *(Note: If you used localhost, add: "I used `ssh localhost` on my own machine because a partner's machine was not reachable.")*
 The **private key** (`~/.ssh/id_ed25519`) must always stay private and never be shared. If someone obtains your private key, they can impersonate you and gain unauthorized password-less access to every server or account where your corresponding public key is installed.
+
+# Part 6: Bash scripting and cron
+
+## Part 6, Task 1
+
+Script (`scripts/sys_report.sh`):
+```bash
+#!/bin/bash
+HOST=$(hostname)
+TODAY=$(date +%Y-%m-%d)
+
+echo "Hostname: $HOST"
+echo "Date: $TODAY"
+echo "Current User: $(whoami)"
+echo "Disk Usage of /:"
+df -h /
+```
+
+Commands:
+```bash
+chmod +x scripts/sys_report.sh
+./scripts/sys_report.sh
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/sys_report.sh
+Hostname: SharjeelIqbal
+Date: 2026-12-06
+Current User: sharjeel
+Disk Usage of /:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  1.7G  955G   1% /
+```
+
+## Part 6, Task 2
+
+Script (`scripts/backup_linux.sh`):
+```bash
+#!/bin/bash
+SOURCE="$HOME/assignment/linux"
+BACKUP_DIR="$HOME/assignment/backups"
+TIMESTAMP=$(date +%Y-%m-%d-%H%M)
+
+if [ ! -d "$SOURCE" ]; then
+  echo "Error: Source folder $SOURCE does not exist."
+  exit 1
+fi
+
+mkdir -p "$BACKUP_DIR"
+ARCHIVE="$BACKUP_DIR/linux-$TIMESTAMP.tar.gz"
+tar -czf "$ARCHIVE" -C "$HOME/assignment" linux
+echo "Backup created: $ARCHIVE"
+```
+
+Commands:
+```bash
+chmod +x scripts/backup_linux.sh
+./scripts/backup_linux.sh
+echo $?
+tar -tzf ~/assignment/backups/linux-*.tar.gz
+mv ~/assignment/linux ~/assignment/linux_temp
+./scripts/backup_linux.sh
+echo $?
+mv ~/assignment/linux_temp ~/assignment/linux
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ chmod +x scripts/backup_linux.sh
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/backup_linux.sh
+Backup created: /home/sharjeel/assignment/backups/linux-2026-12-06-1809.tar.gz
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ echo $
+$
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ echo $?
+0
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ tar -tzf ~/assignment/backups/linux-*.tar.gz
+linux/
+linux/server.log
+linux/report.txt
+linux/data/
+linux/data/reports/
+linux/data/archive/
+linux/run.sh
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ mv ~/assignment/linux ~/assignment/linux_temp
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/backup_linux.sh
+Error: Source folder /home/sharjeel/assignment/linux does not exist.
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ echo $?
+1
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ mv ~/assignment/linux_temp ~/assignment/linux
+```
+
+## Part 6, Task 3
+
+Script (`scripts/site_check.sh`):
+```bash
+#!/bin/bash
+CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost)
+
+if [ "$CODE" -eq 200 ]; then
+  echo "OK"
+else
+  echo "FAIL ($CODE)"
+  exit 1
+fi
+```
+
+Commands:
+```bash
+chmod +x scripts/site_check.sh
+sudo systemctl start apache2
+./scripts/site_check.sh
+echo $?
+sudo systemctl stop apache2
+./scripts/site_check.sh
+echo $?
+sudo systemctl start apache2
+```
+
+Output:
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ chmod +x scripts/site_check.sh
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/site_check.sh
+FAIL (000)
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ sudo systemctl start apache2
+[sudo: authenticate] Password:
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/site_check.sh
+OK
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ echo $?
+0
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ sudo systemctl stop apache2
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ ./scripts/site_check.sh
+FAIL (000)
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ echo $?
+1
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ sudo systemctl start apache2
+```
+
+## Part 6, Task 4
+
+Commands:
+```bash
+crontab -l
+tail -n 10 ~/assignment/cron.log
+```
+
+Output (`crontab -l`):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ crontab -l
+# Edit this file to introduce tasks to be run by cron.
+#
+# Each task to run has to be defined through a single line
+# indicating with different fields when the task will be run# and what command to run for the task
+#
+# To define the time you can provide concrete values for
+# minute (m), hour (h), day of month (dom), month (mon),
+# and day of week (dow) or use '*' in these fields (for 'any').
+#
+# Notice that tasks will be started based on the cron's system
+# daemon's notion of time and timezones.
+#
+# Output of the crontab jobs (including errors) is sent through
+# email to the user the crontab file belongs to (unless redirected).
+#
+# For example, you can run a backup of all your user accounts
+# at 5 a.m every week with:
+# 0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+#
+# For more information see the manual pages of crontab(5) and cron(8)
+#
+# m h  dom mon dow   command
+*/2 * * * * /home/sharjeel/devops-assignment-1/scripts/site_check.sh >> /home/sharjeel/assignment/cron.log 2>&1
+```
+
+Output (`cron.log`):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/Devops-Assignment-1$ tail -n 10 ~/assignment/cron.log
+/bin/sh: 1: /home/sharjeel/devops-assignment-1/scripts/site_check.sh: found
+```
+
+Crontab time fields:
+* **(a) Every day at 14:30:** `30 14 * * *`
+* **(b) Every Monday to Friday at 06:00:** `0 6 * * 1-5`
