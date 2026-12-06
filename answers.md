@@ -265,3 +265,100 @@ cc172e1 Complete Part 2: Linux Command Line
 
 Explanation:
 I created an empty repository on GitHub without a README, connected it as `origin` using the SSH URL, and pushed my `main` branch. The `git log --oneline` output confirms the repository history has at least four commits showing progress across the assignment.
+
+# Part 4: Branching, merge conflicts and pull requests
+
+## Part 4, Task 1
+
+Commands:
+```bash
+git checkout -b add-notes
+echo "# DevOps Notes" > notes.md
+git add notes.md
+git commit -m "Add notes.md"
+echo "Learning Git branching and merging." >> notes.md
+git add notes.md
+git commit -m "Add branching note to notes.md"
+git checkout main
+git merge add-notes
+git branch -d add-notes
+git log --oneline --graph
+```
+
+Output (`git log --oneline --graph`):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git log --oneline --graph
+* 21c0fce (HEAD -> main) Change in notes.md file
+* 5b298db crating add notes branch
+* 5d8a3fb (origin/main) Update answers.md after Part 3
+* 32a5141 Complete Part 3: Git and Github
+* e2e3a52 Update README.md with Devops Assignment 1
+* cc172e1 Complete Part 2: Linux Command Line
+* 96c0dae Complete Part1: DevOps Concepts
+```
+
+Explanation:
+Yes, this was a **fast-forward merge**. Because no new commits were made on `main` after `add-notes` was created, Git simply moved the `main` branch pointer forward to the latest commit of `add-notes` without needing to create a separate merge commit.
+
+## Part 4, Task 2
+
+Commands:
+```bash
+echo "Hello from main" > greeting.txt
+git add greeting.txt
+git commit -m "Add greeting.txt on main"
+git checkout -b branch-a
+echo "Hello from A" > greeting.txt
+git add greeting.txt
+git commit -m "Update greeting on branch-a"
+git checkout main
+git checkout -b branch-b
+echo "Hello from B" > greeting.txt
+git add greeting.txt
+git commit -m "Update greeting on branch-b"
+git checkout main
+git merge branch-a
+git merge branch-b
+cat greeting.txt
+printf "Hello from A\nHello from B\n" > greeting.txt
+git add greeting.txt
+git commit -m "Resolve merge conflict by keeping both greetings"
+```
+
+Output (`greeting.txt` with conflict markers):
+```text
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git checkout main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 3 commits.
+  (use "git push" to publish your local commits)
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git merge branch-a
+Updating 0d0495d..8968628
+Fast-forward
+ greeting.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ git merge branch-b
+Auto-merging greeting.txt
+CONFLICT (content): Merge conflict in greeting.txt
+Automatic merge failed; fix conflicts and then commit the result.
+sharjeel@SharjeelIqbal:/mnt/c/WINDOWS/system32/devops-assignment-1$ cat greeting.txt
+<<<<<<< HEAD
+Hello from A
+=======
+Hello from B
+>>>>>>> branch-b
+```
+
+Explanation:
+* `<<<<<<< HEAD` marks the start of the changes in the current branch (`main`, which already merged `branch-a`).
+* `=======` separates the current branch's changes from the incoming branch's changes.
+* `>>>>>>> branch-b` marks the end of the incoming changes from `branch-b`.
+* Git could not resolve this automatically because both branches modified the exact same line of `greeting.txt` in different ways, so human input was required to decide which content to keep.
+
+## Part 4, Task 3
+
+* **My Pull Request to Partner's Repo:** https://github.com/Sharry835/Devops-Assignment-1/pull/1
+* **Partner's Pull Request to My Repo (Reviewed & Merged):** https://github.com/Sharry835/Devops-Assignment-1/pull/1
+
+## Part 4, Task 4
+
+* **Closed GitHub Issue:** https://github.com/Sharry835/Devops-Assignment-1/issues/2
